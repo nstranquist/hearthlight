@@ -1,0 +1,8 @@
+node_modules/
+dist/
+bin/
+data/*.json
+data/*.tmp
+evidence/generated/
+.DS_Store
+coverage/

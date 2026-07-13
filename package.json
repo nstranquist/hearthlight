@@ -1,0 +1,24 @@
+{
+  "name": "hearthlight",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config web/vite.config.ts",
+    "build": "tsc -p web/tsconfig.json && vite build --config web/vite.config.ts",
+    "format": "prettier --write 'web/src/**/*.{ts,css}' web/index.html",
+    "format:check": "prettier --check 'web/src/**/*.{ts,css}' web/index.html",
+    "test": "vitest run --config web/vite.config.ts",
+    "test:watch": "vitest --config web/vite.config.ts"
+  },
+  "dependencies": {
+    "three": "0.185.1"
+  },
+  "devDependencies": {
+    "@types/three": "0.185.1",
+    "prettier": "^3.6.2",
+    "typescript": "7.0.2",
+    "vite": "8.1.4",
+    "vitest": "4.1.10"
+  }
+}

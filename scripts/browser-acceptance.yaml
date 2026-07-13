@@ -1,0 +1,137 @@
+# Repeatable desktop + mobile acceptance for a running production server.
+#
+#   ndev browser script run scripts/browser-acceptance.yaml \
+#     --session hearthlight-acceptance --open --allow-drive --json
+name: hearthlight-browser-acceptance
+session: hearthlight-acceptance
+screenshot_mode: viewport
+vars:
+  base: http://127.0.0.1:8080
+steps:
+  - verb: viewport
+    width: 1440
+    height: 900
+  - verb: navigate
+    url: ${base}
+    reload: true
+    bypass_cache: true
+  - verb: console
+    label: Blender-powered join gate has no JavaScript errors
+    console: { reload: true, kind: js, fail_on_error: true, window: 1800ms }
+  - verb: assert_visible
+    selector: '[data-test="join-town"]'
+  - verb: click
+    selector: '.color-choice[data-color="mint"]'
+  - verb: click
+    selector: '[data-test="join-town"]'
+  - verb: assert_visible
+    selector: '[data-test="game-ready"]'
+  - verb: assert_text
+    selector: '#connection-status'
+    assert: { contains: Town online }
+  - verb: assert_visible
+    selector: '#toolbelt'
+  - verb: assert_visible
+    selector: '#minimap'
+  - verb: eval
+    label: guest identity stays in an HttpOnly cookie, not URL-accessible browser storage
+    js: |-
+      (() => {
+        const sensitiveStorageKey = Object.keys(localStorage).some((key) => /token|session/i.test(key));
+        return !sensitiveStorageKey && !document.cookie.includes('hearthlight_session=');
+      })()
+    assert: { equals: "true" }
+  - verb: eval
+    label: Blender avatar exports all named runtime animation clips
+    js: document.querySelector('#game-canvas')?.dataset.avatarClips === 'Idle,Run,Walk'
+    assert: { equals: "true" }
+  - verb: press
+    key: e
+  - verb: assert_text
+    selector: '#sheet-title'
+    assert: { contains: Petal Market }
+  - verb: assert_count
+    selector: '#sheet button[data-action="buy"]'
+    count: { equals: 10 }
+  - verb: assert_count
+    selector: '#sheet button[data-action="sell"]'
+    count: { equals: 10 }
+  - verb: click
+    selector: '#close-sheet'
+  - verb: click
+    selector: '#wardrobe-button'
+  - verb: assert_text
+    selector: '#sheet-title'
+    assert: { contains: Wardrobe }
+  - verb: assert_count
+    selector: '#sheet button[data-color]'
+    count: { equals: 8 }
+  - verb: click
+    selector: '#sheet button[data-color="coral"]'
+  - verb: eval
+    label: authoritative wardrobe state is saved for reconnect
+    js: localStorage.getItem('hearthlight-color') === 'coral'
+    assert: { equals: "true" }
+  - verb: click
+    selector: '#close-sheet'
+  - verb: click
+    selector: '#settings-button'
+  - verb: click
+    selector: '#sheet button[data-quality="low"]'
+  - verb: eval
+    label: low quality applies to the live renderer
+    js: document.querySelector('#game-canvas')?.dataset.quality === 'low'
+    assert: { equals: "true" }
+  - verb: click
+    selector: '#sheet button[data-quality="high"]'
+  - verb: eval
+    label: high quality and shadows restore after tier switching
+    js: document.querySelector('#game-canvas')?.dataset.quality === 'high'
+    assert: { equals: "true" }
+  - verb: click
+    selector: '#close-sheet'
+  - verb: wait
+    selector: '#performance-badge[data-calls]'
+  - verb: eval
+    label: WebGL renderer publishes a bounded draw-call budget
+    js: |-
+      (() => {
+        const calls = Number(document.querySelector('#performance-badge')?.dataset.calls ?? 9999);
+        return calls > 0 && calls <= 180;
+      })()
+    assert: { equals: "true" }
+  - verb: click
+    selector: '#inventory-button'
+  - verb: assert_visible
+    selector: '#sheet[open]'
+  - verb: assert_text
+    selector: '#sheet-content'
+    assert: { contains: Seed Wheat }
+  - verb: click
+    selector: '#close-sheet'
+  - verb: viewport
+    width: 390
+    height: 844
+  - verb: assert_visible
+    selector: '#joystick'
+  - verb: assert_visible
+    selector: '#mobile-interact'
+  - verb: assert_count
+    selector: '#toolbelt .tool'
+    count: { equals: 8 }
+  - verb: eval
+    label: every hobby tool stays on-screen at the mobile viewport
+    js: |-
+      [...document.querySelectorAll('#toolbelt .tool')].every((tool) => {
+        const rect = tool.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight;
+      })
+    assert: { equals: "true" }
+  - verb: eval
+    label: mobile game has no accidental document overflow
+    js: document.documentElement.scrollWidth <= document.documentElement.clientWidth
+    assert: { equals: "true" }
+  - verb: console
+    label: joined gameplay has no JavaScript errors
+    console: { kind: js, fail_on_error: true, window: 1000ms }
+  - verb: screenshot

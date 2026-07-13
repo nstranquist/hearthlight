@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#79d6c2" />
+    <meta
+      name="description"
+      content="Hearthlight — an original cozy multiplayer life simulator."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2379d6c2'/%3E%3Cpath d='M32 50S12 39 12 23c0-11 14-15 20-5 6-10 20-6 20 5 0 16-20 27-20 27Z' fill='%23fff6dc'/%3E%3C/svg%3E"
+    />
+    <title>Hearthlight</title>
+  </head>
+  <body>
+    <main id="game" aria-label="Hearthlight game world">
+      <canvas
+        id="game-canvas"
+        aria-label="Interactive 3D town. Use WASD to move and E to interact."
+      ></canvas>
+      <div id="world-labels" aria-hidden="true"></div>
+
+      <section
+        id="loading-screen"
+        class="screen"
+        data-test="app-loading"
+        aria-live="polite"
+      >
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">♥</div>
+          <p class="eyebrow">A tiny town with a big heart</p>
+          <h1>Hearthlight</h1>
+          <p id="loading-label">Waking the fireflies…</p>
+          <div class="loading-track"><span id="loading-progress"></span></div>
+        </div>
+      </section>
+
+      <section
+        id="join-screen"
+        class="screen hidden"
+        aria-labelledby="join-title"
+      >
+        <form id="join-form" class="join-card">
+          <p class="eyebrow">The ferry just arrived</p>
+          <h2 id="join-title">Who’s coming home?</h2>
+          <label for="player-name">Neighbor name</label>
+          <input
+            id="player-name"
+            name="name"
+            maxlength="18"
+            autocomplete="nickname"
+            value="Nico"
+            required
+          />
+          <fieldset>
+            <legend>Favorite color</legend>
+            <div class="color-picker" role="radiogroup">
+              <button
+                class="color-choice selected"
+                type="button"
+                data-color="mint"
+                aria-label="Mint"
+                aria-pressed="true"
+              ></button>
+              <button
+                class="color-choice"
+                type="button"
+                data-color="coral"
+                aria-label="Coral"
+                aria-pressed="false"
+              ></button>
+              <button
+                class="color-choice"
+                type="button"
+                data-color="lavender"
+                aria-label="Lavender"
+                aria-pressed="false"
+              ></button>
+              <button
+                class="color-choice"
+                type="button"
+                data-color="sunny"
+                aria-label="Sunny yellow"
+                aria-pressed="false"
+              ></button>
+              <button
+                class="color-choice"
+                type="button"
+                data-color="sky"
+                aria-label="Sky blue"
+                aria-pressed="false"
+              ></button>
+              <button
+                class="color-choice"
+                type="button"
+                data-color="rose"
+                aria-label="Firefly rose"
+                aria-pressed="false"
+              ></button>
+              <button
+                class="color-choice"
+                type="button"
+                data-color="aqua"
+                aria-label="Lagoon aqua"
+                aria-pressed="false"
+              ></button>
+              <button
+                class="color-choice"
+                type="button"
+                data-color="plum"
+                aria-label="Orchard plum"
+                aria-pressed="false"
+              ></button>
+            </div>
+          </fieldset>
+          <button class="primary-button" type="submit" data-test="join-town">
+            Step into town <span>→</span>
+          </button>
+          <p class="fine-print">
+            Original game and Blender-made artwork. Your progress stays on this
+            server.
+          </p>
+        </form>
+      </section>
+
+      <section
+        id="hud"
+        class="hidden"
+        aria-label="Game interface"
+        data-test="game-hud"
+      >
+        <div class="top-left cluster">
+          <div class="profile-card glass">
+            <div id="profile-avatar" class="profile-avatar">♥</div>
+            <div>
+              <strong id="profile-name">Neighbor</strong>
+              <span id="profile-level">Town level 1</span>
+              <div class="xp-track"><span id="xp-progress"></span></div>
+            </div>
+            <div class="currency">
+              <span aria-hidden="true">✿</span
+              ><strong id="coin-count">0</strong>
+            </div>
+          </div>
+          <div id="connection-status" class="status-pill connecting">
+            <i></i><span>Connecting</span>
+          </div>
+          <div class="minimap-shell glass">
+            <canvas
+              id="minimap"
+              width="280"
+              height="280"
+              aria-label="Town minimap"
+            ></canvas
+            ><span>Hearthlight Town</span>
+          </div>
+        </div>
+
+        <div class="top-center glass time-card" aria-live="polite">
+          <span id="weather-icon" class="weather-icon">☀</span>
+          <div>
+            <strong id="time-label">8:00 AM</strong
+            ><span id="weather-label">Sunny</span>
+          </div>
+          <span id="online-count" title="Neighbors online">1 online</span>
+        </div>
+
+        <div class="top-right cluster action-menu">
+          <button
+            class="round-button"
+            id="wardrobe-button"
+            aria-label="Open wardrobe"
+            title="Wardrobe"
+          >
+            👕
+          </button>
+          <button
+            class="round-button"
+            id="inventory-button"
+            aria-label="Open backpack"
+            title="Backpack"
+          >
+            🎒
+          </button>
+          <button
+            class="round-button"
+            id="journal-button"
+            aria-label="Open hobby journal"
+            title="Hobby journal"
+          >
+            📖
+          </button>
+          <button
+            class="round-button"
+            id="settings-button"
+            aria-label="Open settings"
+            title="Settings"
+          >
+            ⚙
+          </button>
+        </div>
+
+        <aside
+          id="quest-card"
+          class="quest-card glass"
+          aria-labelledby="quest-heading"
+        >
+          <div class="card-heading">
+            <span>Daily wishes</span
+            ><button id="collapse-quests" aria-label="Collapse daily wishes">
+              −
+            </button>
+          </div>
+          <div id="quest-list"></div>
+        </aside>
+
+        <div id="chat" class="chat glass" aria-label="Town chat">
+          <div id="chat-log" class="chat-log" aria-live="polite"></div>
+          <form id="chat-form">
+            <input
+              id="chat-input"
+              maxlength="180"
+              autocomplete="off"
+              placeholder="Say something kind…"
+              aria-label="Town chat message"
+            />
+            <button type="submit" aria-label="Send message">↑</button>
+          </form>
+        </div>
+
+        <div
+          id="interaction-prompt"
+          class="interaction-prompt glass"
+          aria-live="polite"
+        >
+          Explore Hearthlight
+        </div>
+
+        <nav id="toolbelt" class="toolbelt glass" aria-label="Hobby tools">
+          <button data-tool="explore" class="tool selected">
+            <kbd>1</kbd><span class="tool-icon">✋</span><small>Explore</small>
+          </button>
+          <button data-tool="garden" class="tool">
+            <kbd>2</kbd><span class="tool-icon">🌱</span><small>Garden</small>
+          </button>
+          <button data-tool="fish" class="tool">
+            <kbd>3</kbd><span class="tool-icon">🎣</span><small>Fish</small>
+          </button>
+          <button data-tool="gather" class="tool">
+            <kbd>4</kbd><span class="tool-icon">🪓</span><small>Gather</small>
+          </button>
+          <button data-tool="bug" class="tool">
+            <kbd>5</kbd><span class="tool-icon">🦋</span><small>Bugs</small>
+          </button>
+          <button data-tool="bird" class="tool">
+            <kbd>6</kbd><span class="tool-icon">🔭</span><small>Birds</small>
+          </button>
+          <button data-tool="cook" class="tool">
+            <kbd>7</kbd><span class="tool-icon">🍳</span><small>Cook</small>
+          </button>
+          <button data-tool="build" class="tool">
+            <kbd>8</kbd><span class="tool-icon">🪑</span><small>Build</small>
+          </button>
+        </nav>
+
+        <div class="emote-menu glass" aria-label="Emotes">
+          <button data-emote="wave" title="Wave">👋</button>
+          <button data-emote="heart" title="Heart">💗</button>
+          <button data-emote="dance" title="Dance">✨</button>
+          <button data-emote="cheer" title="Cheer">🎉</button>
+        </div>
+
+        <div id="mobile-controls" aria-label="Touch movement controls">
+          <div id="joystick"><div id="joystick-knob"></div></div>
+          <button id="mobile-interact" aria-label="Interact">E</button>
+        </div>
+      </section>
+
+      <dialog id="sheet">
+        <div class="sheet-shell">
+          <header>
+            <div>
+              <p class="eyebrow" id="sheet-eyebrow">Hearthlight</p>
+              <h2 id="sheet-title">Backpack</h2>
+            </div>
+            <button id="close-sheet" aria-label="Close panel">×</button>
+          </header>
+          <div id="sheet-content"></div>
+        </div>
+      </dialog>
+
+      <dialog id="fishing-game" class="minigame-dialog">
+        <div class="minigame-card">
+          <p class="eyebrow">Shimmerfin nearby</p>
+          <h2>Reel at the bright ring!</h2>
+          <div id="fishing-track">
+            <span id="fishing-target"></span><i id="fishing-marker"></i>
+          </div>
+          <button id="reel-button" class="primary-button">Reel now!</button>
+        </div>
+      </dialog>
+
+      <div id="toast-region" aria-live="polite" aria-atomic="true"></div>
+      <div
+        id="performance-badge"
+        class="performance-badge"
+        title="Live renderer telemetry"
+      >
+        -- FPS
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
