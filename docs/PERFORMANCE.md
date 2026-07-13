@@ -33,7 +33,7 @@ The benchmark command is `make benchmark`. The tick measurement keeps all 100 pl
 
 Generated local receipts are intentionally gitignored:
 
-- browser run `run-20260713T233324.716-37913-001` (43/43 steps)
+- browser run `run-20260713T234753.919-60393-001` (45/45 steps; self-evaluation ratchet passed)
 - `evidence/generated/browser-performance-final.json`
 - `evidence/generated/server-benchmarks-optimized.txt`
 - `evidence/generated/town-gameplay-optimized.png`

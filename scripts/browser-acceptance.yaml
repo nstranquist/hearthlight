@@ -20,12 +20,14 @@ steps:
     console: { reload: true, kind: js, fail_on_error: true, window: 1800ms }
   - verb: assert_visible
     selector: '[data-test="join-town"]'
+  - verb: snapshot
   - verb: click
     selector: '.color-choice[data-color="mint"]'
   - verb: click
     selector: '[data-test="join-town"]'
   - verb: assert_visible
     selector: '[data-test="game-ready"]'
+  - verb: snapshot
   - verb: assert_text
     selector: '#connection-status'
     assert: { contains: Town online }
