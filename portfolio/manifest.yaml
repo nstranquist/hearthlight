@@ -1,0 +1,24 @@
+schema_version: 1
+product_id: product.hearthlight
+visibility: public
+reviewed: true
+assets:
+    - path: portfolio/assets/town-gameplay.png
+      kind: hero
+      alt: Hearthlight town gameplay scene
+    - path: portfolio/assets/multiplayer-river.png
+      kind: screenshot
+      alt: Hearthlight multiplayer characters by a river
+    - path: portfolio/assets/multiplayer-separated.png
+      kind: screenshot
+      alt: Hearthlight multiplayer exploration
+    - path: portfolio/assets/backpack-panel.png
+      kind: screenshot
+      alt: Hearthlight inventory backpack interface
+case_study:
+    enabled: true
+    summary: A warm multiplayer pixel-world prototype with exploration, inventory, and environmental storytelling.
+    evidence:
+        - portfolio/assets/town-gameplay.png
+        - portfolio/assets/multiplayer-river.png
+        - portfolio/assets/backpack-panel.png

@@ -1,0 +1,35 @@
+schema_version: 1
+id: product.hearthlight
+name: Hearthlight
+surface: products
+kind: product
+status: shipped
+persona: Players and engineering teams interested in cozy social simulation, original realtime worlds, and reproducible Blender-to-WebGL production.
+jtbd: Explore, socialize, farm, fish, craft, decorate, and progress through an original cozy multiplayer town whose rewards and persistent state remain server-authoritative.
+competitor: Cozy multiplayer life simulators and browser-based social worlds
+pricing: Portfolio project; commercial model not yet selected.
+launch: built
+launch_blocker: The local multiplayer product is verified; internet operation still needs a controlled HTTPS proxy plus durable identity, recovery, and moderation decisions.
+license: MIT
+tags:
+    - game
+    - cozy
+    - multiplayer
+    - go
+    - webgl
+    - blender
+    - realtime
+    - simulation
+    - original-art
+    - portfolio
+checks:
+    - name: verify
+      command:
+        - make
+        - verify
+    - name: benchmark
+      command:
+        - make
+        - benchmark
+description: Original browser-based cozy multiplayer life simulator with authoritative movement, social presence, farming, fishing, foraging, crafting, shops, progression, quests, persistent home decoration, pets, weather, procedural sound, responsive UI, and a reproducible Blender-authored character and environment pipeline.
+portfolio_manifest: portfolio/manifest.yaml
