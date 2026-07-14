@@ -869,11 +869,14 @@ function bindJoystick(): void {
     knob.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
     game.setVirtualInput(x / radius, y / radius, length > radius * 0.82);
   };
-  const end = (event: PointerEvent) => {
-    if (event.pointerId !== activePointer) return;
+  const reset = () => {
     activePointer = -1;
     knob.style.transform = "translate(-50%, -50%)";
     game.setVirtualInput(0, 0);
+  };
+  const end = (event: PointerEvent) => {
+    if (event.pointerId !== activePointer) return;
+    reset();
   };
   joystick.addEventListener("pointerdown", (event) => {
     activePointer = event.pointerId;
@@ -883,6 +886,14 @@ function bindJoystick(): void {
   joystick.addEventListener("pointermove", move);
   joystick.addEventListener("pointerup", end);
   joystick.addEventListener("pointercancel", end);
+  joystick.addEventListener("lostpointercapture", end);
+  window.addEventListener("pointerup", end, { capture: true });
+  window.addEventListener("pointercancel", end, { capture: true });
+  window.addEventListener("blur", reset);
+  window.addEventListener("pagehide", reset);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) reset();
+  });
 }
 
 function chooseQuality(): QualityTier {

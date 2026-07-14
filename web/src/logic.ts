@@ -1,5 +1,35 @@
 import type { CropState, QualityTier } from "./types";
 
+export const DIRECTION_KEYS: ReadonlySet<string> = new Set([
+  "KeyW",
+  "KeyA",
+  "KeyS",
+  "KeyD",
+  "ArrowUp",
+  "ArrowLeft",
+  "ArrowDown",
+  "ArrowRight",
+]);
+export const MOVEMENT_KEYS: ReadonlySet<string> = new Set([
+  ...DIRECTION_KEYS,
+  "ShiftLeft",
+  "ShiftRight",
+]);
+export const KEYBOARD_INPUT_LEASE_MS = 1800;
+
+export function hasDirectionalKey(keys: ReadonlySet<string>): boolean {
+  for (const key of DIRECTION_KEYS) if (keys.has(key)) return true;
+  return false;
+}
+
+export function keyboardMovementLeaseExpired(
+  keys: ReadonlySet<string>,
+  now: number,
+  leaseUntil: number,
+): boolean {
+  return hasDirectionalKey(keys) && now > leaseUntil;
+}
+
 export function farmAction(
   crop: CropState,
 ): "till" | "plant" | "water" | "harvest" {

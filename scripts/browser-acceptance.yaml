@@ -47,6 +47,21 @@ steps:
     label: Blender avatar exports all named runtime animation clips
     js: document.querySelector('#game-canvas')?.dataset.avatarClips === 'Idle,Run,Walk'
     assert: { equals: "true" }
+  - verb: eval
+    label: simulate a keyboard key-down whose key-up is lost
+    js: |-
+      (() => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', key: 'w', bubbles: true }));
+        return true;
+      })()
+    assert: { equals: "true" }
+  - verb: wait
+    label: stale client movement expires without a key-up
+    selector: '#game-canvas[data-input-lease-releases]:not([data-input-lease-releases="0"])'
+  - verb: eval
+    label: movement input lease published a recovery event
+    js: Number(document.querySelector('#game-canvas')?.dataset.inputLeaseReleases ?? 0) >= 1
+    assert: { equals: "true" }
   - verb: press
     key: e
   - verb: assert_text

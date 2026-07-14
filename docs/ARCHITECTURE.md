@@ -12,6 +12,8 @@ The Go process owns the canonical world and exposes:
 
 Clients send intent (`move`, `interact`, `chat`, `place`) rather than trusted results. The server bounds speed, rate-limits chat and actions, validates proximity, computes rewards, advances crops and weather, and persists durable state. World snapshots are broadcast at a lower rate than local rendering; clients interpolate remote players and predict only their own motion.
 
+Movement is fail-safe on both sides. The client expires a directional key after 1.8 seconds without a browser keydown/repeat, publishes an immediate zero command on blur, page hide, or visibility loss, and clears keyboard/joystick state while a modal or text field owns input. Touch controls also release on pointer cancel, lost pointer capture, and window-level pointer release. The authoritative server independently expires stale input after 750 ms.
+
 The room encodes each authoritative snapshot once and fans the same immutable JSON payload to every connected client. Static assets are gzip-compressed on demand. Only build-hashed JS/CSS derivatives receive one-year immutable caching; stable-name GLBs must revalidate so a newly exported model cannot be hidden behind an old browser cache entry. `Vary: Accept-Encoding`, a restrictive content security policy, and explicit missing-asset 404 behavior protect correct delivery.
 
 ## Simulation boundaries

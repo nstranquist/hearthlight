@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  DIRECTION_KEYS,
   farmAction,
   formatDayMinute,
+  hasDirectionalKey,
+  keyboardMovementLeaseExpired,
   qualityForDevice,
   resolveWorldCollision,
   walkable,
@@ -43,5 +46,17 @@ describe("life-sim client rules", () => {
     expect(resolveWorldCollision(-21, 14, -14, 14)).toEqual([-21, 14]);
     expect(walkable(23, 23)).toBe(true);
     expect(walkable(23, 12)).toBe(false);
+  });
+
+  it("expires a direction whose browser key-up was lost", () => {
+    const keys = new Set(["KeyD"]);
+
+    expect(hasDirectionalKey(keys)).toBe(true);
+    expect(keyboardMovementLeaseExpired(keys, 10_000, 10_000)).toBe(false);
+    expect(keyboardMovementLeaseExpired(keys, 10_001, 10_000)).toBe(true);
+
+    keys.delete("KeyD");
+    expect(keyboardMovementLeaseExpired(keys, 99_999, 0)).toBe(false);
+    expect(DIRECTION_KEYS.has("ShiftLeft")).toBe(false);
   });
 });

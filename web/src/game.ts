@@ -1,7 +1,15 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { farmAction, resolveWorldCollision } from "./logic";
+import {
+  DIRECTION_KEYS,
+  farmAction,
+  hasDirectionalKey,
+  KEYBOARD_INPUT_LEASE_MS,
+  keyboardMovementLeaseExpired,
+  MOVEMENT_KEYS,
+  resolveWorldCollision,
+} from "./logic";
 import type {
   ClientCommand,
   CollectibleState,
@@ -103,6 +111,8 @@ export class HearthlightGame {
   private animationFrame = 0;
   private inputSequence = 0;
   private inputAccumulator = 0;
+  private keyboardLeaseUntil = 0;
+  private inputLeaseReleases = 0;
   private promptAccumulator = 0;
   private statsAccumulator = 0;
   private statsFrames = 0;
@@ -152,6 +162,7 @@ export class HearthlightGame {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.setClearColor(0x9edcf2, 1);
+    this.canvas.dataset.inputLeaseReleases = "0";
     this.scene.background = new THREE.Color(0x9edcf2);
     this.scene.fog = new THREE.FogExp2(0xbfe4df, 0.007);
     this.scene.add(this.dynamic, this.rain);
@@ -421,6 +432,16 @@ export class HearthlightGame {
   }
 
   private updateInput(dt: number): void {
+    const inputNow = performance.now();
+    if (this.movementBlockedByUI()) {
+      this.clearMovementState();
+    } else if (
+      keyboardMovementLeaseExpired(this.keys, inputNow, this.keyboardLeaseUntil)
+    ) {
+      this.clearMovementState();
+      this.inputLeaseReleases++;
+      this.canvas.dataset.inputLeaseReleases = String(this.inputLeaseReleases);
+    }
     const keyX =
       Number(this.keys.has("KeyD") || this.keys.has("ArrowRight")) -
       Number(this.keys.has("KeyA") || this.keys.has("ArrowLeft"));
@@ -889,20 +910,33 @@ export class HearthlightGame {
   }
 
   private bindInput(): void {
-    window.addEventListener("keydown", (event) => {
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement
-      )
-        return;
-      this.keys.add(event.code);
-      if (event.code === "KeyE" || event.code === "Space") {
-        event.preventDefault();
-        this.interact();
-      }
-      if (event.code === "Escape") this.placementItem = "";
-    });
-    window.addEventListener("keyup", (event) => this.keys.delete(event.code));
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          event.target instanceof HTMLInputElement ||
+          event.target instanceof HTMLTextAreaElement
+        )
+          return;
+        if (MOVEMENT_KEYS.has(event.code)) this.keys.add(event.code);
+        if (DIRECTION_KEYS.has(event.code))
+          this.keyboardLeaseUntil = performance.now() + KEYBOARD_INPUT_LEASE_MS;
+        if (event.code === "KeyE" || event.code === "Space") {
+          event.preventDefault();
+          this.interact();
+        }
+        if (event.code === "Escape") this.placementItem = "";
+      },
+      { capture: true },
+    );
+    window.addEventListener(
+      "keyup",
+      (event) => {
+        this.keys.delete(event.code);
+        if (!hasDirectionalKey(this.keys)) this.keyboardLeaseUntil = 0;
+      },
+      { capture: true },
+    );
     window.addEventListener("blur", () => this.releaseInput());
     window.addEventListener("pagehide", () => this.releaseInput());
     document.addEventListener("visibilitychange", () => {
@@ -942,9 +976,7 @@ export class HearthlightGame {
   }
 
   private releaseInput(): void {
-    this.keys.clear();
-    this.virtualInput.set(0, 0);
-    this.virtualRunning = false;
+    this.clearMovementState();
     this.hooks.command({
       type: "input",
       seq: ++this.inputSequence,
@@ -952,6 +984,22 @@ export class HearthlightGame {
       dz: 0,
       running: false,
     });
+  }
+
+  private clearMovementState(): void {
+    for (const key of MOVEMENT_KEYS) this.keys.delete(key);
+    this.keyboardLeaseUntil = 0;
+    this.virtualInput.set(0, 0);
+    this.virtualRunning = false;
+  }
+
+  private movementBlockedByUI(): boolean {
+    const active = document.activeElement;
+    return Boolean(
+      document.querySelector("dialog[open]") ||
+        active instanceof HTMLInputElement ||
+        active instanceof HTMLTextAreaElement,
+    );
   }
 
   private placeAtPointer(event: PointerEvent): void {
