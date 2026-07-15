@@ -2,6 +2,18 @@
 
 Hearthlight is an original, browser-based cozy multiplayer life simulator. It aims for the warm social play, expressive home building, and interlocking hobbies people love in modern life sims while using an original world, characters, code, and Blender-generated art.
 
+## Showcase
+
+<img src="assets/brand/hearthlight.svg" width="96" height="96" alt="Hearthlight application icon">
+
+![Hearthlight town gameplay with the player exploring the original cozy multiplayer world](portfolio/assets/town-gameplay.png)
+
+| Multiplayer exploration | Inventory and equipment |
+| --- | --- |
+| ![Two Hearthlight players exploring beside the river](portfolio/assets/multiplayer-river.png) | ![Hearthlight backpack panel showing the playable inventory interface](portfolio/assets/backpack-panel.png) |
+
+These are the same reviewed, project-owned evidence assets declared in `portfolio/manifest.yaml` and consumed by the software catalog. They are current product captures, not mockups.
+
 ## Play locally
 
 Requirements: Go 1.26+, Node 22+, and a WebGL2-capable browser.

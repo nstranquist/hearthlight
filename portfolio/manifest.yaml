@@ -15,6 +15,14 @@ assets:
     - path: portfolio/assets/backpack-panel.png
       kind: screenshot
       alt: Hearthlight inventory backpack interface
+    - path: assets/brand/hearthlight.svg
+      kind: logo
+      alt: Hearthlight application icon
+      provenance: authored-svg
+      copyright_owner: Nico Stranquist
+      generator: catalog-brand-svg/v2
+      concept: hearth-home
+      score: 100
 case_study:
     enabled: true
     summary: A warm multiplayer pixel-world prototype with exploration, inventory, and environmental storytelling.
