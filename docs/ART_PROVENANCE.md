@@ -34,6 +34,6 @@ All exported meshes have UV layers even though the intentionally soft, low-poly 
 | `assets.glb` | 241,924 | interactive props, creatures, and furniture templates |
 | `avatar.glb` | 51,476 | tintable player avatar with three named animation clips |
 
-Use `make art` to rebuild and `make art-verify` for strict validation. The promoted review render is `/Users/nicostran/dev/blender-workspace/evidence/review/hearthlight.png`; its adjacent JSON receipt records scene and artifact hashes plus visual-review status. `blendctl artifact inspect` verifies the runtime GLBs, including `Idle` (2 s), `Walk` (1 s), and `Run` (1 s).
+Use `make art` to rebuild and `make art-verify` for strict validation. The promoted review render is `<blender-workspace>/evidence/review/hearthlight.png`; its adjacent JSON receipt records scene and artifact hashes plus visual-review status. `blendctl artifact inspect` verifies the runtime GLBs, including `Idle` (2 s), `Walk` (1 s), and `Run` (1 s).
 
 Interface typography, canvas minimap marks, CSS shapes, and Unicode control glyphs are runtime UI rather than imported game art. Ambient sound is synthesized in the browser and uses no samples.

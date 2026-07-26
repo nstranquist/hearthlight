@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/nicostran/hearthlight/internal/game"
+	"github.com/nstranquist/hearthlight/internal/game"
 )
 
 func main() {

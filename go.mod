@@ -1,4 +1,4 @@
-module github.com/nicostran/hearthlight
+module github.com/nstranquist/hearthlight
 
 go 1.26.0
 
