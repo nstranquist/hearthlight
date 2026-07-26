@@ -84,7 +84,7 @@ Authoritative art source and procedural generation live in the sibling `blender-
 - `scripts/blender/projects/hearthlight/build_hearthlight.py`
 - `exports/hearthlight/*.glb`
 
-The optimized runtime derivatives are copied to `web/public/assets/`. The source scene, GLB animation metadata, strict validator result, review render, and evidence receipt are all reproducible through `blendctl`. No Heartopia assets are included.
+The optimized runtime derivatives are committed to `web/public/assets/`, so the game builds and runs from this repository alone. The generation step above is not public: that workspace and its `blendctl` driver are separate and unpublished, so the source scene, GLB animation metadata, validator result, and review render are reproducible for the maintainer but not from this checkout. No Heartopia assets are included.
 
 ## Verification
 
@@ -94,7 +94,7 @@ make verify
 
 `make verify` is the full public gate — formatting, unit tests, race tests, vet, and build. It needs only Go and Node.
 
-`make browser-smoke` and `make art` are additional gates that depend on tooling outside this repository (`ndev browser` for scripted browser acceptance, `blendctl` for the Blender pipeline). They are not required to build, run, test, or contribute to Hearthlight. Their recorded evidence and performance receipts are checked in under `evidence/`, so the results are reviewable without the tooling.
+`make browser-smoke` and `make art` are additional gates that depend on tooling outside this repository — scripted browser acceptance and the Blender asset pipeline respectively. Neither is required to build, run, test, or contribute to Hearthlight. Both write their receipts to `evidence/generated/`, which is gitignored, so those runs are reproducible locally but their output is not committed here.
 
 Additional gates:
 
