@@ -6,3 +6,4 @@ data/*.tmp
 evidence/generated/
 .DS_Store
 coverage/
+docs/REVIEW_CLOSEOUT.md

@@ -1,6 +1,6 @@
 # Hearthlight agent contract
 
-Hearthlight is an original cozy multiplayer life-sim inspired by the genre, not a source or asset clone of Heartopia.
+Hearthlight is an original cozy multiplayer life-sim. Every asset, system, and line of writing in it is authored for this project.
 
 - Keep the Go server authoritative for movement-adjacent actions, inventory, economy, progression, crops, decorating, and shared-world state.
 - Prefer deterministic data-driven systems. Every client command needs server validation and an error response.
