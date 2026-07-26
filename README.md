@@ -92,7 +92,9 @@ The optimized runtime derivatives are copied to `web/public/assets/`. The source
 make verify
 ```
 
-Browser acceptance uses the repo-owned `ndev browser` harness. Evidence and performance receipts are documented under `evidence/`.
+`make verify` is the full public gate — formatting, unit tests, race tests, vet, and build. It needs only Go and Node.
+
+`make browser-smoke` and `make art` are additional gates that depend on tooling outside this repository (`ndev browser` for scripted browser acceptance, `blendctl` for the Blender pipeline). They are not required to build, run, test, or contribute to Hearthlight. Their recorded evidence and performance receipts are checked in under `evidence/`, so the results are reviewable without the tooling.
 
 Additional gates:
 

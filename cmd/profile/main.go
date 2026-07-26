@@ -71,7 +71,8 @@ func main() {
 	wait := flag.Duration("wait", 5*time.Second, "settle time after navigation")
 	flag.Parse()
 	if *port == 0 {
-		fmt.Fprintln(os.Stderr, "-port is required (read it from `ndev browser list --json`)")
+		fmt.Fprintln(os.Stderr, "-port is required: the remote-debugging port of an already-running Chrome")
+		fmt.Fprintln(os.Stderr, "(start one with --remote-debugging-port=<port>, or read it from your browser harness)")
 		os.Exit(2)
 	}
 
